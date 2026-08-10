@@ -1,0 +1,88 @@
+replicas: 1
+
+image:
+  name: ""
+  tag: latest
+  pullPolicy: IfNotPresent
+
+# Recreate is the safe default for a single-replica app backed by a
+# ReadWriteOnce PVC: RollingUpdate can deadlock because the new pod can't
+# mount the volume until the old pod releases it.
+strategy:
+  type: Recreate
+
+serviceAccountName: ""
+
+# Single container port the app listens on. Used for both the container
+# port and the Service port/targetPort.
+port: 8080
+
+env: []
+  # - name: PUID
+  #   value: "1000"
+  # - name: API_KEY
+  #   valueFrom:
+  #     secretKeyRef:
+  #       name: my-secret
+  #       key: api-key
+
+resources:
+  limits:
+    memory: 2048Mi
+    cpu: 1
+  requests:
+    memory: 1024Mi
+    cpu: 250m
+
+# Optional container-level probes, passed through as-is.
+livenessProbe: {}
+readinessProbe: {}
+
+securityContext: {}
+podSecurityContext: {}
+
+podLabels: {}
+podAnnotations: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Default storageClassName for volumes below that specify `size` (the
+# chart provisions the PVC), unless the volume overrides it.
+storageClassName: local-ssd
+
+# Every volume mounted into the container. Each entry needs `name` and
+# `mountPath`, plus either:
+#   - `size` (optionally `storageClassName`): the chart creates and owns a
+#     dedicated PVC named "<release>-<name>-pvc".
+#   - `pvcName`: mounts a PVC that already exists elsewhere (e.g. a shared
+#     media library PVC).
+volumes: []
+  # - name: config
+  #   mountPath: /config
+  #   size: 5Gi
+  # - name: media
+  #   mountPath: /media
+  #   subPath: media
+  #   pvcName: media-library-pvc
+
+# Raw passthrough for anything `volumes` above doesn't cover, e.g. hostPath
+# device mounts for GPU transcoding (/dev/dri), emptyDir, configMap/secret
+# volumes.
+extraVolumes: []
+extraVolumeMounts: []
+
+service:
+  type: LoadBalancer
+  annotations: {}
+
+ingress:
+  enabled: true
+  # host: "my.app.com"
+  path: /
+  pathType: Prefix
+  className: ""
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+  tls: []
