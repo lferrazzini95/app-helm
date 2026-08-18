@@ -13,6 +13,12 @@ strategy:
 
 serviceAccountName: ""
 
+# Run the pod on the host's network namespace instead of a pod IP. Needed
+# for apps that rely on LAN discovery (mDNS/SSDP) rather than routed
+# traffic, e.g. Home Assistant. Also sets dnsPolicy so cluster DNS still
+# resolves.
+hostNetwork: false
+
 # Single container port the app listens on. Used for both the container
 # port and the Service port/targetPort.
 port: 8080
