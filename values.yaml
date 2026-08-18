@@ -74,7 +74,7 @@ extraVolumes: []
 extraVolumeMounts: []
 
 service:
-  type: LoadBalancer
+  type: ClusterIP
   annotations: {}
 
 ingress:
@@ -86,3 +86,15 @@ ingress:
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web
   tls: []
+
+# Alternative to ingress: expose via a Gateway API HTTPRoute. Set
+# ingress.enabled: false when using this.
+httproute:
+  enabled: false
+  gatewayName: homelab-gateway
+  gatewayNamespace: traefik
+  hostnames: []
+  # hostnames:
+  #   - my.app.com
+  path: /
+  pathType: PathPrefix
