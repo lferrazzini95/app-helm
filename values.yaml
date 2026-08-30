@@ -23,6 +23,11 @@ hostNetwork: false
 # port and the Service port/targetPort.
 port: 8080
 
+# Optional overrides for the container's entrypoint. Needed for images with
+# a generic entrypoint that requires a subcommand (e.g. rclone, restic).
+command: []
+args: []
+
 env: []
   # - name: PUID
   #   value: "1000"
