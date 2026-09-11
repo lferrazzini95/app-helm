@@ -8,10 +8,12 @@ metadata:
     {{- include "app.labels" . | nindent 4 }}
 spec:
   parentRefs:
+    {{- range .Values.httproute.gateways }}
     - group: gateway.networking.k8s.io
       kind: Gateway
-      name: {{ .Values.httproute.gatewayName }}
-      namespace: {{ .Values.httproute.gatewayNamespace }}
+      name: {{ .name }}
+      namespace: {{ .namespace }}
+    {{- end }}
   hostnames:
     {{- toYaml .Values.httproute.hostnames | nindent 4 }}
   rules:

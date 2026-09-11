@@ -102,8 +102,13 @@ ingress:
 # ingress.enabled: false when using this.
 httproute:
   enabled: false
-  gatewayName: homelab-gateway
-  gatewayNamespace: traefik
+  gateways:
+    - name: homelab-gateway
+      namespace: traefik
+  # Add another entry (e.g. a Tailscale-only Gateway) to also attach this
+  # route there -- each parentRef is a separate opt-in exposure surface.
+  # - name: homelab-gateway-tailnet
+  #   namespace: traefik
   hostnames: []
   # hostnames:
   #   - my.app.com
