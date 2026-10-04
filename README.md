@@ -23,6 +23,7 @@ Ingress, and an optional config PVC — everything else is `env`/`resources`/
 | `storageClassName` | `local-ssd` | Default storage class for `volumes` entries that set `size`. |
 | `volumes` | `[]` | Every mounted volume: `{name, mountPath, subPath}` plus either `size` (chart creates/owns a PVC named `<release>-<name>-pvc`, optionally with a per-entry `storageClassName`) or `pvcName` (mounts an *existing* PVC). |
 | `extraVolumes` / `extraVolumeMounts` | `[]` | Raw pod volume/volumeMount passthrough — e.g. a `hostPath` device mount for GPU transcoding. |
+| `initContainers` | `[]` | Raw pod initContainers passthrough — e.g. seeding or patching config on a PVC. Mount `volumes`/`extraVolumes` entries by name. Rendered with `tpl`, so `image: "{{ .Values.image.name }}:{{ .Values.image.tag }}"` reuses the app image. |
 | `service.type` / `service.annotations` | `LoadBalancer` / `{}` | |
 | `ingress.enabled` | `true` | |
 | `ingress.host` | `my.<release-name>.com` | Override per app. |

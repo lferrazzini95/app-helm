@@ -84,6 +84,13 @@ volumes: []
 extraVolumes: []
 extraVolumeMounts: []
 
+# Raw passthrough for pod initContainers, e.g. seeding or patching config on
+# a PVC before the app starts. They can mount `volumes` and `extraVolumes`
+# entries by name. Rendered with `tpl`, so e.g.
+# `image: "{{ .Values.image.name }}:{{ .Values.image.tag }}"` reuses the app
+# image (and its Renovate bumps).
+initContainers: []
+
 service:
   type: ClusterIP
   annotations: {}
