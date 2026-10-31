@@ -5,6 +5,10 @@ image:
   tag: latest
   pullPolicy: IfNotPresent
 
+# Secrets with registry credentials, for private images, e.g. [{ name: ghcr-pull }]
+# (a kubernetes.io/dockerconfigjson Secret in the app's namespace).
+imagePullSecrets: []
+
 # Recreate is the safe default for a single-replica app backed by a
 # ReadWriteOnce PVC: RollingUpdate can deadlock because the new pod can't
 # mount the volume until the old pod releases it.
