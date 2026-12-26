@@ -95,6 +95,32 @@ extraVolumeMounts: []
 # image (and its Renovate bumps).
 initContainers: []
 
+# Nightly restic backups (VolSync ReplicationSource) of every volume in
+# `volumes` that the chart provisions (`size`). Volumes from `pvcName` are owned
+# elsewhere and skipped. Off by default: set `backup.enabled: true` per release,
+# and `backup: false` on a volume entry to skip just that volume. Needs the VolSync
+# operator and the namespace annotated with
+# volsync.backube/privileged-movers: "true" (the mover reads files owned by any
+# user).
+backup:
+  enabled: false
+  # UTC hour of the nightly run. The minute is derived from the release and
+  # volume name, so the movers of different apps don't all start at once.
+  hour: 1
+  # Each volume gets its own restic repository under
+  # <repositoryBase>/<namespace>/<release>-<volume>.
+  repositoryBase: s3:http://rclone-svc.s3.svc:9000/backups/volumes
+  retain:
+    daily: 7
+    weekly: 4
+    monthly: 6
+  # ExternalSecrets ClusterSecretStore and the keys read from it: the S3
+  # credentials ("accessKey,secretKey", as rclone takes them) and the password
+  # restic encrypts the repositories with.
+  secretStore: onepassword
+  s3AuthKeyRef: rclone/authKey
+  resticPasswordRef: volsync/restic-password
+
 service:
   type: ClusterIP
   annotations: {}
