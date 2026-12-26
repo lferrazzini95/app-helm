@@ -1,0 +1,61 @@
+{{- if .Values.backup.enabled }}
+{{- range .Values.volumes }}
+{{- if and .size (not .pvcName) (ne (toString .backup) "false") }}
+{{- $name := printf "%s-%s" $.Release.Name .name }}
+---
+# restic repository and credentials for the ReplicationSource below. The values
+# under template.data are ExternalSecrets templates, not Helm (hence the raw
+# strings).
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ $name }}-restic
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "app.labels" $ | nindent 4 }}
+spec:
+  refreshInterval: 24h
+  secretStoreRef:
+    name: {{ $.Values.backup.secretStore }}
+    kind: ClusterSecretStore
+  target:
+    name: {{ $name }}-restic
+    template:
+      engineVersion: v2
+      data:
+        RESTIC_REPOSITORY: {{ printf "%s/%s/%s" $.Values.backup.repositoryBase $.Release.Namespace $name | quote }}
+        RESTIC_PASSWORD: {{ `'{{ .resticPassword }}'` }}
+        AWS_ACCESS_KEY_ID: {{ `'{{ index (splitList "," .s3AuthKey) 0 }}'` }}
+        AWS_SECRET_ACCESS_KEY: {{ `'{{ index (splitList "," .s3AuthKey) 1 }}'` }}
+  data:
+    - secretKey: resticPassword
+      remoteRef:
+        key: {{ $.Values.backup.resticPasswordRef }}
+    - secretKey: s3AuthKey
+      remoteRef:
+        key: {{ $.Values.backup.s3AuthKeyRef }}
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "app.labels" $ | nindent 4 }}
+spec:
+  sourcePVC: {{ $name }}-pvc
+  trigger:
+    schedule: "{{ mod (adler32sum $name) 60 }} {{ $.Values.backup.hour }} * * *"
+  restic:
+    repository: {{ $name }}-restic
+    # No snapshot support on local-path volumes, so the mover reads the live
+    # volume (it's ReadWriteOnce, but the node is the same as the app's).
+    copyMethod: Direct
+    pruneIntervalDays: 7
+    retain:
+      {{- toYaml $.Values.backup.retain | nindent 6 }}
+    cacheCapacity: 1Gi
+    cacheStorageClassName: {{ .storageClassName | default $.Values.storageClassName }}
+{{- end }}
+{{- end }}
+{{- end }}
